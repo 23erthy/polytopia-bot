@@ -9,7 +9,7 @@ authors = [
 requires-python = ">=3.13"
 dependencies = [
     "pip>=26.3.1",
-    "polygym[rl,train]>=0.3.0",
+    "polygym[rl,train]",
 ]
 
 [project.scripts]
@@ -18,3 +18,11 @@ polytopia = "polytopia:main"
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
+
+[tool.uv.workspace]
+members = [
+    "PolyGym",
+]
+
+[tool.uv.sources]
+polygym = { workspace = true, editable = true }
