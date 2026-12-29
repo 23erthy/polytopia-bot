@@ -97,11 +97,18 @@ def _parse_tribes(tribes_arg: str) -> str | Tuple[str, ...]:
     return tuple(parts)
 
 
+def _has_native_bf16() -> bool:
+    try:
+        return bool(torch.cuda.is_bf16_supported(including_emulation=False))
+    except TypeError:
+        return bool(torch.cuda.is_bf16_supported())
+
+
 def _select_device_and_amp(device_arg: str, use_amp: bool) -> Tuple[torch.device, bool, torch.dtype]:
     device = resolve_device(device_arg)
     amp_enabled = bool(use_amp and device.type == "cuda")
     if amp_enabled:
-        amp_dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+        amp_dtype = torch.bfloat16 if _has_native_bf16() else torch.float16
     else:
         amp_dtype = torch.float32
     return device, amp_enabled, amp_dtype
