@@ -192,3 +192,26 @@ def test_end_to_end_self_play_smoke(tmp_path) -> None:
     assert (tmp_path / "run" / "metrics.json").exists()
     assert "random" in result["eval"]
     assert resolve_device("auto").type in ("cuda", "mps", "cpu")
+
+
+def test_amp_prefers_native_bf16_over_emulated(monkeypatch) -> None:
+    from polytopia import train as train_mod
+
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+    seen = {}
+
+    def fake_bf16(including_emulation=True):
+        seen["including_emulation"] = including_emulation
+        return including_emulation  # True only if emulated
+
+    monkeypatch.setattr(torch.cuda, "is_bf16_supported", fake_bf16)
+    dev, amp_on, dtype = train_mod._select_device_and_amp("cuda", True)
+    assert dev.type == "cuda"
+    assert amp_on is True
+    assert seen["including_emulation"] is False
+    assert dtype == torch.float16
+
+    monkeypatch.setattr(torch.cuda, "is_bf16_supported", lambda including_emulation=True: True)
+    _, _, dtype_native = train_mod._select_device_and_amp("cuda", True)
+    assert dtype_native == torch.bfloat16
+

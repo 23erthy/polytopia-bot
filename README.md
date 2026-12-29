@@ -33,6 +33,15 @@ uv run python -m polytopia.main \
 
 Checkpoints (`model.pt`, `snapshot_*.pt`), `metrics.json`, `config.json`, and an evaluation replay (`eval_game.html`) are saved under `--out` (default: `runs/energy_self_play`).
 
+## Train on Google Colab or Kaggle
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/23erthy/polytopia-bot/blob/main/notebooks/train_colab_kaggle.ipynb)
+
+Use [`notebooks/train_colab_kaggle.ipynb`](notebooks/train_colab_kaggle.ipynb) on either **Google Colab** or **Kaggle** — it auto-detects the runtime, compiles `PolyGym`'s C++ engine with `POLYGYM_REQUIRE_CPP=1` (preserving preinstalled CUDA PyTorch), streams training logs, plots `metrics.json`, and saves checkpoints to Google Drive (Colab) or `/kaggle/working/runs/` (Kaggle).
+
+- **Google Colab:** Select `Runtime → Change runtime type → GPU` (T4 free, or L4/A100 Pro). Keep `MOUNT_DRIVE = True` so checkpoints persist across disconnects.
+- **Kaggle:** Select `Settings → Accelerator → GPU T4 x2` (or `P100`) and enable `Internet`. Download outputs or save a version to resume later via `RESUME_FROM = "/kaggle/input/<dataset>/model.pt"`.
+
 ## Evaluation & Tests
 
 ```bash
